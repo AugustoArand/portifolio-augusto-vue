@@ -64,6 +64,14 @@
         </div>
       </div>
 
+      <!-- Status da API -->
+      <div v-if="!formsReady" class="api-banner">Carregando dados da API...</div>
+      <div v-else-if="state._apiError" class="api-banner error">
+        Não foi possível conectar à API ({{ state._apiError }}). Os formulários mostram os dados padrão
+        e as alterações não serão salvas até a conexão voltar.
+        <a-button size="small" @click="retryLoad">Tentar novamente</a-button>
+      </div>
+
       <!-- Tabs -->
       <div class="dash-body">
         <a-tabs v-model:activeKey="activeTab" type="card">
@@ -479,7 +487,9 @@
       </div>
 
       <!-- Toast de sucesso -->
-      <div v-if="savedMsg" class="saved-toast">✓ {{ savedMsg }}</div>
+      <div v-if="savedMsg" class="saved-toast" :class="{ error: toastError }">
+        {{ toastError ? '✕' : '✓' }} {{ savedMsg }}
+      </div>
     </div>
   </div>
 </template>
@@ -518,7 +528,7 @@ export default {
 
   setup() {
     const router = useRouter()
-    const { portfolioData, updateAbout, updateProjects, updateStacks, updateArticles, updateWikis, updateContact, resetToDefault } =
+    const { portfolioData, state, ready, reload, updateAbout, updateProjects, updateStacks, updateArticles, updateWikis, updateContact, resetToDefault } =
       usePortfolioData()
 
     // ── Auth ────────────────────────────────────────────────────────────────
@@ -531,7 +541,7 @@ export default {
         sessionStorage.setItem(SESSION_KEY, '1')
         loggedIn.value = true
         loginError.value = false
-        initForms()
+        loadForms()
       } else {
         loginError.value = true
       }
@@ -548,12 +558,25 @@ export default {
 
     // ── Toast ───────────────────────────────────────────────────────────────
     const savedMsg = ref('')
+    const toastError = ref(false)
     let toastTimer = null
 
-    function showToast(msg) {
+    function showToast(msg, isError = false) {
       savedMsg.value = msg
+      toastError.value = isError
       clearTimeout(toastTimer)
-      toastTimer = setTimeout(() => (savedMsg.value = ''), 2500)
+      toastTimer = setTimeout(() => (savedMsg.value = ''), isError ? 5000 : 2500)
+    }
+
+    // Executa um salvamento e só mostra sucesso se a API confirmar
+    async function persist(action, successMsg) {
+      try {
+        await action()
+        showToast(successMsg)
+      } catch (err) {
+        console.error(err)
+        showToast(`Erro ao salvar: ${err.message || 'API indisponível'}`, true)
+      }
     }
 
     // ── About form ──────────────────────────────────────────────────────────
@@ -607,8 +630,7 @@ export default {
     }
 
     function saveAbout() {
-      updateAbout(deepClone(aboutForm))
-      showToast('Seção "Sobre" salva!')
+      return persist(() => updateAbout(deepClone(aboutForm)), 'Seção "Sobre" salva!')
     }
 
     // ── Projects form ───────────────────────────────────────────────────────
@@ -637,8 +659,7 @@ export default {
     }
 
     function saveProjects() {
-      updateProjects(deepClone(projectsForm.value))
-      showToast('Projetos salvos!')
+      return persist(() => updateProjects(deepClone(projectsForm.value)), 'Projetos salvos!')
     }
 
     // ── Stacks form ─────────────────────────────────────────────────────────
@@ -666,8 +687,7 @@ export default {
     }
 
     function saveStacks() {
-      updateStacks(deepClone(stacksForm.value))
-      showToast('Stacks salvas!')
+      return persist(() => updateStacks(deepClone(stacksForm.value)), 'Stacks salvas!')
     }
 
     // ── Articles form ───────────────────────────────────────────────────────
@@ -698,8 +718,7 @@ export default {
     }
 
     function saveArticles() {
-      updateArticles(deepClone(articlesForm.value))
-      showToast('Artigos salvos!')
+      return persist(() => updateArticles(deepClone(articlesForm.value)), 'Artigos salvos!')
     }
 
     // ── Wikis form (blog) ───────────────────────────────────────────────────
@@ -742,8 +761,10 @@ export default {
     }
 
     function saveWikis() {
-      updateWikis(deepClone(wikisForm.value.map((w) => ({ ...w, tags: normalizeTags(w.tags) }))))
-      showToast('Wikis salvas!')
+      return persist(
+        () => updateWikis(deepClone(wikisForm.value.map((w) => ({ ...w, tags: normalizeTags(w.tags) })))),
+        'Wikis salvas!'
+      )
     }
 
     // ── Contact form ────────────────────────────────────────────────────────
@@ -758,28 +779,50 @@ export default {
     })
 
     function saveContact() {
-      updateContact(deepClone(contactForm))
-      showToast('Contato salvo!')
+      return persist(() => updateContact(deepClone(contactForm)), 'Contato salvo!')
     }
 
     // ── Init: carrega dados atuais nos formulários ───────────────────────────
+    // Usa o estado bruto (não o resolvido), para não gravar URLs de imagens
+    // locais geradas pelo build no banco
+    const formsReady = ref(false)
+
     function initForms() {
-      const d = portfolioData.value
-      Object.assign(aboutForm, deepClone(d.about))
-      projectsForm.value = deepClone(d.projects)
-      stacksForm.value = deepClone(d.stacks)
-      articlesForm.value = deepClone(d.articles)
-      wikisForm.value = deepClone(d.wikis || []).map((w) => ({ ...w, tags: w.tags || [] }))
-      Object.assign(contactForm, deepClone(d.contact))
+      Object.assign(aboutForm, deepClone(state.about || {}))
+      projectsForm.value = deepClone(state.projects || []).map((p) => ({ ...p, tags: p.tags || [] }))
+      stacksForm.value = deepClone(state.stacks || [])
+      articlesForm.value = deepClone(state.articles || [])
+      wikisForm.value = deepClone(state.wikis || []).map((w) => ({ ...w, tags: w.tags || [] }))
+      Object.assign(contactForm, deepClone(state.contact || {}))
     }
 
-    if (loggedIn.value) initForms()
+    // Espera a API responder antes de preencher os formulários; senão eles
+    // ficariam com os dados padrão e um "salvar" sobrescreveria o banco
+    async function loadForms() {
+      formsReady.value = false
+      await ready()
+      initForms()
+      formsReady.value = true
+    }
+
+    async function retryLoad() {
+      formsReady.value = false
+      await reload()
+      initForms()
+      formsReady.value = true
+    }
+
+    if (loggedIn.value) loadForms()
 
     // ── Reset ───────────────────────────────────────────────────────────────
-    function handleReset() {
-      resetToDefault()
-      initForms()
-      showToast('Dados resetados para o padrão!')
+    async function handleReset() {
+      try {
+        await resetToDefault()
+        initForms()
+        showToast('Dados resetados para o padrão!')
+      } catch (err) {
+        showToast(`Erro ao resetar: ${err.message || 'API indisponível'}`, true)
+      }
     }
 
     // ── Export JSON ─────────────────────────────────────────────────────────
@@ -806,6 +849,10 @@ export default {
       logout,
       activeTab,
       savedMsg,
+      toastError,
+      state,
+      formsReady,
+      retryLoad,
       // about
       aboutForm,
       tagInputVisible,
@@ -1219,6 +1266,31 @@ export default {
 }
 
 /* ── Toast ───────────────────────────────────────────────────────────────── */
+.api-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0 0 1.5rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-raised);
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+.api-banner.error {
+  border-color: #ff7875;
+  color: #ffccc7;
+}
+
+.saved-toast.error {
+  background: #ff4d4f;
+  color: #fff;
+  box-shadow: 0 4px 24px rgba(255, 77, 79, 0.4);
+}
+
 .saved-toast {
   position: fixed;
   bottom: 2rem;
