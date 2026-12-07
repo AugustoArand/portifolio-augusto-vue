@@ -31,8 +31,12 @@ const ProjectSchema = new mongoose.Schema(
     description: String,
     tags: [String],
     link: String,
+    repoUrl: String,
     imageKey: String,
     imageUrl: String,
+    galleryKey: String,
+    galleryMode: String,
+    gallery: [String],
   },
   { _id: false }
 )
@@ -75,6 +79,7 @@ const WikiSchema = new mongoose.Schema(
     excerpt: String,
     date: String,
     category: String,
+    tags: [String],
     link: String,
   },
   { _id: false }

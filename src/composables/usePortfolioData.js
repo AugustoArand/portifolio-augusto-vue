@@ -136,21 +136,23 @@ async function apiFetch(path, options = {}) {
 }
 
 // ── Estado singleton (reativo em toda a app) ──────────────────────────────────
-const state = reactive({ ...defaultData, _loaded: false })
+const state = reactive({ ...defaultData, _loaded: false, _apiError: '' })
 
 async function loadFromApi() {
   try {
     const data = await apiFetch('/portfolio')
     Object.assign(state, data)
+    state._apiError = ''
   } catch (err) {
     console.warn('usePortfolioData: API indisponível, usando dados padrão', err.message)
+    state._apiError = err.message || 'API indisponível'
   } finally {
     state._loaded = true
   }
 }
 
-// Carrega os dados ao inicializar
-loadFromApi()
+// Carrega os dados ao inicializar (a promise fica disponível para quem precisar esperar)
+const loadPromise = loadFromApi()
 
 // ── Dados resolvidos (com imagens/ícones reais) ───────────────────────────────
 const portfolioData = computed(() => ({
@@ -177,6 +179,8 @@ export function usePortfolioData() {
   return {
     portfolioData,
     state,
+    ready: () => loadPromise,
+    reload: loadFromApi,
 
     async updateAbout(data) {
       const updated = await apiFetch('/portfolio/about', {

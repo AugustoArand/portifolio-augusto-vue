@@ -293,7 +293,7 @@ export const defaultData = {
   ],
 
   // Wikis publicadas no Nexus Notes — exibidas na página /blog
-  // Campos: id, title, excerpt, date, category, link
+  // Campos: id, title, excerpt, date, category, tags (array de strings), link
   wikis: [],
 
   contact: {
