@@ -1,8 +1,9 @@
 // Fonte de verdade de todos os dados do portfólio.
 // As imagens/ícones são referenciados por "imageKey" / "iconKey" e resolvidos
 // pelo composable usePortfolioData (que importa os assets locais).
-// Para adicionar projetos novos pelo painel admin você pode usar "imageUrl"
-// com uma URL externa — o composable dá preferência a imageUrl sobre imageKey.
+// Em projetos você também pode usar "imageUrl" com uma URL externa — o
+// composable dá preferência a imageUrl sobre imageKey.
+// Para atualizar o site: edite este arquivo, faça commit e push na main.
 
 export const defaultData = {
   about: {
@@ -292,8 +293,18 @@ export const defaultData = {
     },
   ],
 
-  // Wikis publicadas no Nexus Notes — exibidas na página /blog
-  // Campos: id, title, excerpt, date, category, tags (array de strings), link
+  // Wikis publicadas no Nexus Notes — exibidas na página /blog, na ordem abaixo.
+  // Só "title" e "link" são obrigatórios; as tags viram filtros na página.
+  // Exemplo:
+  // {
+  //   id: 1,
+  //   title: 'Deploy com ArgoCD no OpenShift',
+  //   excerpt: 'Resumo opcional em uma ou duas linhas.',
+  //   date: '07 Dez 2026',
+  //   category: 'DevOps',
+  //   tags: ['kubernetes', 'gitops'],
+  //   link: 'https://...',
+  // },
   wikis: [],
 
   contact: {

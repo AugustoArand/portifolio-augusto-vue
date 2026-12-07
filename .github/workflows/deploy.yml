@@ -34,7 +34,6 @@ jobs:
       - name: Build
         run: npm run build
         env:
-          VITE_API_URL: ${{ secrets.VITE_API_URL }}
           VITE_BASE: /portifolio-augusto-vue/
 
       - name: Copy index.html to 404.html (SPA routing fix for GitHub Pages)

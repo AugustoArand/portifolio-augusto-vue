@@ -10,7 +10,8 @@ Portfólio pessoal criado com Vue.js e publicado no Railway.
 - **Seção Sobre Mim**: Card com imagem e texto à esquerda, campo de texto à direita
 - **Seção de Projetos**: Carrossel interativo com navegação entre projetos
 - **Seção de Stacks Conhecidas**: Cards com imagens, descrições e níveis de proficiência
-- **Seção de Artigos**: Grid de artigos com links
+- **Seção de Artigos**: Lista de artigos com links
+- **Blog** (`/blog`): Links das wikis escritas no Nexus Notes, com busca e filtro por tags
 - **Rodapé**: Informações de contato e links para redes sociais
 - **Design Responsivo**: Adaptado para diferentes tamanhos de tela
 
@@ -69,7 +70,7 @@ https://portfolio-production-ac84.up.railway.app
 
 O GitHub Pages continua ativo pelo workflow `.github/workflows/deploy.yml`, que faz a build com `VITE_BASE=/portifolio-augusto-vue/`. Sem essa variável, a base é `/` (Railway).
 
-Na build de produção, defina a variável `VITE_API_URL` com a URL da API (ex.: `https://<sua-api>/api`). Na API, defina `FRONTEND_URL` com a URL do site para liberar o CORS.
+O site é 100% estático: não há backend nem banco de dados. Todo push na `main` gera uma nova build no Railway.
 
 ## 📁 Estrutura do Projeto
 
@@ -89,6 +90,12 @@ portifolio-augusto-vue/
 │   │   ├── StacksSection.vue        # Seção de stacks conhecidas
 │   │   ├── ArticlesSection.vue      # Seção de artigos
 │   │   └── FooterComponent.vue      # Rodapé
+│   ├── data/
+│   │   └── portfolioData.js   # Todo o conteúdo do site (projetos, artigos, wikis...)
+│   ├── views/
+│   │   ├── Home.vue           # Página inicial
+│   │   ├── AllProjects.vue    # /projetos
+│   │   └── Blog.vue           # /blog (wikis do Nexus Notes)
 │   ├── App.vue                # Componente raiz
 │   └── main.js                # Ponto de entrada
 ├── index.html                 # HTML principal
@@ -99,14 +106,15 @@ portifolio-augusto-vue/
 
 ## 🎨 Personalização
 
-Para personalizar o portfólio com suas informações:
+Todo o conteúdo do site fica em `src/data/portfolioData.js`. Edite o arquivo, faça commit e push na `main`:
 
-1. **Dados Pessoais**: Edite os componentes em `src/components/`
-2. **Projetos**: Atualize o array `projects` em `ProjectsSection.vue`
-3. **Stacks**: Modifique o array `stacks` em `StacksSection.vue`
-4. **Artigos**: Edite o array `articles` em `ArticlesSection.vue`
-5. **Contato**: Atualize as informações em `FooterComponent.vue`
-6. **Cores e Estilos**: Modifique `src/assets/main.css` e os estilos dos componentes
+1. **Sobre mim**: objeto `about`
+2. **Projetos**: array `projects` (imagens locais via `imageKey`, mapeadas em `src/composables/usePortfolioData.js`)
+3. **Stacks**: array `stacks`
+4. **Artigos**: array `articles`
+5. **Blog**: array `wikis` (título, link, tags...) — veja o exemplo comentado no arquivo
+6. **Contato**: objeto `contact`
+7. **Cores e Estilos**: `src/assets/main.css` e os estilos dos componentes
 
 ## 📝 Licença
 
