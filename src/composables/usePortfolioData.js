@@ -1,4 +1,4 @@
-import { reactive, computed } from 'vue'
+import { computed } from 'vue'
 import { defaultData } from '../data/portfolioData.js'
 
 // ── Imports de imagens de projetos ───────────────────────────────────────────
@@ -98,61 +98,8 @@ export const iconMap = {
   zabbix: zabbixIcon,
 }
 
-// ── Labels legíveis para os iconKeys (usado no admin) ────────────────────────
-export const iconLabels = {
-  vue: 'Vue.js',
-  react: 'React',
-  node: 'Node.js',
-  ruby: 'Ruby',
-  javascript: 'JavaScript',
-  robot: 'Robot Framework',
-  cypress: 'Cypress',
-  postgres: 'PostgreSQL',
-  mongo: 'MongoDB',
-  postman: 'Postman',
-  jmeter: 'JMeter',
-  jira: 'Jira',
-  github: 'GitHub Actions',
-  grafana: 'Grafana',
-  playwright: 'Playwright',
-  redis: 'Redis',
-  openshift: 'OpenShift',
-  argocd: 'ArgoCD',
-  azure: 'Azure',
-  linux: 'Linux',
-  zabbix: 'Zabbix',
-}
-
-// ── Configuração da API ───────────────────────────────────────────────────────
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001/api'
-
-async function apiFetch(path, options = {}) {
-  const res = await fetch(`${API_URL}${path}`, {
-    headers: { 'Content-Type': 'application/json' },
-    ...options,
-  })
-  if (!res.ok) throw new Error(`Erro na API: ${res.status}`)
-  return res.json()
-}
-
-// ── Estado singleton (reativo em toda a app) ──────────────────────────────────
-const state = reactive({ ...defaultData, _loaded: false, _apiError: '' })
-
-async function loadFromApi() {
-  try {
-    const data = await apiFetch('/portfolio')
-    Object.assign(state, data)
-    state._apiError = ''
-  } catch (err) {
-    console.warn('usePortfolioData: API indisponível, usando dados padrão', err.message)
-    state._apiError = err.message || 'API indisponível'
-  } finally {
-    state._loaded = true
-  }
-}
-
-// Carrega os dados ao inicializar (a promise fica disponível para quem precisar esperar)
-const loadPromise = loadFromApi()
+// ── Estado (estático, vindo de src/data/portfolioData.js) ─────────────────────
+const state = defaultData
 
 // ── Dados resolvidos (com imagens/ícones reais) ───────────────────────────────
 const portfolioData = computed(() => ({
@@ -176,67 +123,5 @@ const portfolioData = computed(() => ({
 
 // ── Composable exportado ──────────────────────────────────────────────────────
 export function usePortfolioData() {
-  return {
-    portfolioData,
-    state,
-    ready: () => loadPromise,
-    reload: loadFromApi,
-
-    async updateAbout(data) {
-      const updated = await apiFetch('/portfolio/about', {
-        method: 'PUT',
-        body: JSON.stringify(data),
-      })
-      Object.assign(state.about, updated)
-    },
-
-    async updateProjects(projects) {
-      const updated = await apiFetch('/portfolio/projects', {
-        method: 'PUT',
-        body: JSON.stringify(projects),
-      })
-      state.projects = updated
-    },
-
-    async updateStacks(stacks) {
-      const updated = await apiFetch('/portfolio/stacks', {
-        method: 'PUT',
-        body: JSON.stringify(stacks),
-      })
-      state.stacks = updated
-    },
-
-    async updateArticles(articles) {
-      const updated = await apiFetch('/portfolio/articles', {
-        method: 'PUT',
-        body: JSON.stringify(articles),
-      })
-      state.articles = updated
-    },
-
-    async updateWikis(wikis) {
-      const updated = await apiFetch('/portfolio/wikis', {
-        method: 'PUT',
-        body: JSON.stringify(wikis),
-      })
-      state.wikis = updated
-    },
-
-    async updateContact(data) {
-      const updated = await apiFetch('/portfolio/contact', {
-        method: 'PUT',
-        body: JSON.stringify(data),
-      })
-      Object.assign(state.contact, updated)
-    },
-
-    async resetToDefault() {
-      const data = await apiFetch('/portfolio/reset', { method: 'POST' })
-      Object.assign(state, data)
-    },
-
-    imageMap,
-    iconMap,
-    iconLabels,
-  }
+  return { portfolioData, imageMap, iconMap }
 }

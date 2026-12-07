@@ -2,7 +2,6 @@ import { createRouter, createWebHistory } from 'vue-router'
 import Home from '../views/Home.vue'
 import AllProjects from '../views/AllProjects.vue'
 import Blog from '../views/Blog.vue'
-import AdminPanel from '../views/AdminPanel.vue'
 
 const routes = [
     {
@@ -21,9 +20,9 @@ const routes = [
         component: Blog
     },
     {
-        path: '/admin',
-        name: 'AdminPanel',
-        component: AdminPanel
+        // Rotas desconhecidas (ex.: o antigo /admin) voltam para a home
+        path: '/:pathMatch(.*)*',
+        redirect: '/'
     }
 ]
 
