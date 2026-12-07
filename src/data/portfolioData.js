@@ -292,6 +292,10 @@ export const defaultData = {
     },
   ],
 
+  // Wikis publicadas no Nexus Notes — exibidas na página /blog
+  // Campos: id, title, excerpt, date, category, link
+  wikis: [],
+
   contact: {
     name: 'Augusto Santos',
     role: 'QA · Full-Stack Developer · Test Automation',

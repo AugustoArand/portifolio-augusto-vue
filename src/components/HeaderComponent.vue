@@ -15,6 +15,7 @@
         >
           {{ item.label }}
         </router-link>
+        <router-link to="/blog" class="nav-item" active-class="active">blog</router-link>
       </nav>
 
       <span class="status">

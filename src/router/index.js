@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import Home from '../views/Home.vue'
 import AllProjects from '../views/AllProjects.vue'
+import Blog from '../views/Blog.vue'
 import AdminPanel from '../views/AdminPanel.vue'
 
 const routes = [
@@ -13,6 +14,11 @@ const routes = [
         path: '/projetos',
         name: 'AllProjects',
         component: AllProjects
+    },
+    {
+        path: '/blog',
+        name: 'Blog',
+        component: Blog
     },
     {
         path: '/admin',

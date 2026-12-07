@@ -168,6 +168,7 @@ const portfolioData = computed(() => ({
     })),
   })),
   articles: state.articles,
+  wikis: state.wikis || [],
   contact: state.contact,
 }))
 
@@ -207,6 +208,14 @@ export function usePortfolioData() {
         body: JSON.stringify(articles),
       })
       state.articles = updated
+    },
+
+    async updateWikis(wikis) {
+      const updated = await apiFetch('/portfolio/wikis', {
+        method: 'PUT',
+        body: JSON.stringify(wikis),
+      })
+      state.wikis = updated
     },
 
     async updateContact(data) {

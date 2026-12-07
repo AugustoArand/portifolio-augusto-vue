@@ -91,6 +91,20 @@ router.put('/articles', async (req, res) => {
   }
 })
 
+// ── PUT /api/portfolio/wikis ──────────────────────────────────────────────────
+router.put('/wikis', async (req, res) => {
+  try {
+    const doc = await Portfolio.findOneAndUpdate(
+      {},
+      { $set: { wikis: req.body } },
+      { new: true, upsert: true }
+    )
+    res.json(doc.wikis)
+  } catch (err) {
+    res.status(400).json({ error: err.message })
+  }
+})
+
 // ── PUT /api/portfolio/contact ────────────────────────────────────────────────
 router.put('/contact', async (req, res) => {
   try {
