@@ -360,6 +360,64 @@
             </div>
           </a-tab-pane>
 
+          <!-- ── BLOG (WIKIS) ───────────────────────────────────────────── -->
+          <a-tab-pane key="wikis" tab="Blog">
+            <div class="tab-content">
+              <div class="section-row" style="margin-bottom:1.5rem">
+                <p class="section-info">Links das wikis do Nexus Notes exibidas em /blog.</p>
+                <a-button type="primary" @click="addWiki">+ Nova Wiki</a-button>
+              </div>
+
+              <div v-for="(wiki, i) in wikisForm" :key="i" class="article-block">
+                <div class="article-block-header">
+                  <span class="article-index">{{ i + 1 }}</span>
+                  <div class="project-order-btns">
+                    <a-button size="small" :disabled="i === 0" @click="moveWiki(i, -1)">↑</a-button>
+                    <a-button size="small" :disabled="i === wikisForm.length - 1" @click="moveWiki(i, 1)">↓</a-button>
+                  </div>
+                  <a-popconfirm
+                    title="Remover esta wiki?"
+                    ok-text="Sim"
+                    cancel-text="Não"
+                    @confirm="removeWiki(i)"
+                  >
+                    <a-button type="text" danger size="small"><DeleteOutlined /> Remover</a-button>
+                  </a-popconfirm>
+                </div>
+
+                <div class="field">
+                  <label class="field-label">Título</label>
+                  <a-input v-model:value="wiki.title" />
+                </div>
+                <div class="field">
+                  <label class="field-label">Resumo (opcional)</label>
+                  <a-textarea v-model:value="wiki.excerpt" :rows="2" />
+                </div>
+                <div class="form-grid form-grid-4">
+                  <div class="field">
+                    <label class="field-label">Categoria</label>
+                    <a-input v-model:value="wiki.category" placeholder="DevOps" />
+                  </div>
+                  <div class="field">
+                    <label class="field-label">Data</label>
+                    <a-input v-model:value="wiki.date" placeholder="07 Dez 2026" />
+                  </div>
+                </div>
+                <div class="field">
+                  <label class="field-label">Link da wiki (Nexus Notes)</label>
+                  <a-input v-model:value="wiki.link" placeholder="https://..." />
+                </div>
+              </div>
+
+              <div class="save-row">
+                <a-button type="primary" size="large" @click="saveWikis">
+                  <template #icon><SaveOutlined /></template>
+                  Salvar Wikis
+                </a-button>
+              </div>
+            </div>
+          </a-tab-pane>
+
           <!-- ── CONTATO ────────────────────────────────────────────────── -->
           <a-tab-pane key="contact" tab="Contato">
             <div class="tab-content">
@@ -448,7 +506,7 @@ export default {
 
   setup() {
     const router = useRouter()
-    const { portfolioData, updateAbout, updateProjects, updateStacks, updateArticles, updateContact, resetToDefault } =
+    const { portfolioData, updateAbout, updateProjects, updateStacks, updateArticles, updateWikis, updateContact, resetToDefault } =
       usePortfolioData()
 
     // ── Auth ────────────────────────────────────────────────────────────────
@@ -632,6 +690,37 @@ export default {
       showToast('Artigos salvos!')
     }
 
+    // ── Wikis form (blog) ───────────────────────────────────────────────────
+    const wikisForm = ref([])
+
+    function addWiki() {
+      const maxId = wikisForm.value.reduce((m, w) => Math.max(m, w.id || 0), 0)
+      wikisForm.value.push({
+        id: maxId + 1,
+        title: '',
+        excerpt: '',
+        date: '',
+        category: '',
+        link: '',
+      })
+    }
+
+    function removeWiki(i) {
+      wikisForm.value.splice(i, 1)
+    }
+
+    function moveWiki(i, dir) {
+      const arr = wikisForm.value
+      const target = i + dir
+      if (target < 0 || target >= arr.length) return
+      ;[arr[i], arr[target]] = [arr[target], arr[i]]
+    }
+
+    function saveWikis() {
+      updateWikis(deepClone(wikisForm.value))
+      showToast('Wikis salvas!')
+    }
+
     // ── Contact form ────────────────────────────────────────────────────────
     const contactForm = reactive({
       name: '',
@@ -655,6 +744,7 @@ export default {
       projectsForm.value = deepClone(d.projects)
       stacksForm.value = deepClone(d.stacks)
       articlesForm.value = deepClone(d.articles)
+      wikisForm.value = deepClone(d.wikis || [])
       Object.assign(contactForm, deepClone(d.contact))
     }
 
@@ -725,6 +815,12 @@ export default {
       removeArticle,
       moveArticle,
       saveArticles,
+      // wikis
+      wikisForm,
+      addWiki,
+      removeWiki,
+      moveWiki,
+      saveWikis,
       // contact
       contactForm,
       saveContact,

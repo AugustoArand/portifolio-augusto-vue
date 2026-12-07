@@ -68,6 +68,18 @@ const ArticleSchema = new mongoose.Schema(
   { _id: false }
 )
 
+const WikiSchema = new mongoose.Schema(
+  {
+    id: Number,
+    title: String,
+    excerpt: String,
+    date: String,
+    category: String,
+    link: String,
+  },
+  { _id: false }
+)
+
 const ContactSchema = new mongoose.Schema(
   {
     name: String,
@@ -88,6 +100,7 @@ const PortfolioSchema = new mongoose.Schema(
     projects: [ProjectSchema],
     stacks: [StackGroupSchema],
     articles: [ArticleSchema],
+    wikis: [WikiSchema],
     contact: ContactSchema,
   },
   { timestamps: true }
