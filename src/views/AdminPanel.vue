@@ -404,6 +404,18 @@
                   </div>
                 </div>
                 <div class="field">
+                  <label class="field-label">Tags</label>
+                  <a-select
+                    v-model:value="wiki.tags"
+                    mode="tags"
+                    style="width:100%"
+                    placeholder="Digite e pressione Enter (ex: kubernetes, rust)"
+                    :options="wikiTagOptions"
+                    :token-separators="[',']"
+                    @change="(val) => (wiki.tags = normalizeTags(val))"
+                  />
+                </div>
+                <div class="field">
                   <label class="field-label">Link da wiki (Nexus Notes)</label>
                   <a-input v-model:value="wiki.link" placeholder="https://..." />
                 </div>
@@ -473,7 +485,7 @@
 </template>
 
 <script>
-import { ref, reactive, nextTick } from 'vue'
+import { ref, reactive, computed, nextTick } from 'vue'
 import { useRouter } from 'vue-router'
 import {
   SaveOutlined,
@@ -701,9 +713,22 @@ export default {
         excerpt: '',
         date: '',
         category: '',
+        tags: [],
         link: '',
       })
     }
+
+    // Normaliza tags: minúsculas, sem espaços extras e sem duplicadas
+    function normalizeTags(tags) {
+      return [...new Set((tags || []).map((t) => String(t).trim().toLowerCase()).filter(Boolean))]
+    }
+
+    // Sugestões: todas as tags já usadas nas wikis
+    const wikiTagOptions = computed(() =>
+      [...new Set(wikisForm.value.flatMap((w) => w.tags || []))]
+        .sort()
+        .map((t) => ({ value: t, label: t }))
+    )
 
     function removeWiki(i) {
       wikisForm.value.splice(i, 1)
@@ -717,7 +742,7 @@ export default {
     }
 
     function saveWikis() {
-      updateWikis(deepClone(wikisForm.value))
+      updateWikis(deepClone(wikisForm.value.map((w) => ({ ...w, tags: normalizeTags(w.tags) }))))
       showToast('Wikis salvas!')
     }
 
@@ -744,7 +769,7 @@ export default {
       projectsForm.value = deepClone(d.projects)
       stacksForm.value = deepClone(d.stacks)
       articlesForm.value = deepClone(d.articles)
-      wikisForm.value = deepClone(d.wikis || [])
+      wikisForm.value = deepClone(d.wikis || []).map((w) => ({ ...w, tags: w.tags || [] }))
       Object.assign(contactForm, deepClone(d.contact))
     }
 
@@ -821,6 +846,8 @@ export default {
       removeWiki,
       moveWiki,
       saveWikis,
+      normalizeTags,
+      wikiTagOptions,
       // contact
       contactForm,
       saveContact,

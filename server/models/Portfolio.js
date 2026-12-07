@@ -75,6 +75,7 @@ const WikiSchema = new mongoose.Schema(
     excerpt: String,
     date: String,
     category: String,
+    tags: [String],
     link: String,
   },
   { _id: false }
