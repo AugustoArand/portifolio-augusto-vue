@@ -305,7 +305,18 @@ export const defaultData = {
   //   tags: ['kubernetes', 'gitops'],
   //   link: 'https://...',
   // },
-  wikis: [],
+  wikis: [
+    {
+      id: 1,
+      title: 'Introdução: Boas Práticas e Fundamentos de Arquitetura de Sistemas',
+      excerpt:
+        'Trade-offs entre escalabilidade, custo e entrega; three tier, monolito vs microsserviços, containers, API gateway, load balancing, eventos, caching e multi-tenant.',
+      date: '08 Dez 2026',
+      category: 'Arquitetura',
+      tags: ['Infraestrutura'],
+      link: 'https://nexusnotes.com.br/wiki/7uiPXABo7hyTKe37WShj0g3HazaJ3mK0fNFh1S4bqAo',
+    },
+  ],
 
   contact: {
     name: 'Augusto Santos',
