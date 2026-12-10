@@ -326,6 +326,56 @@ export const defaultData = {
       tags: ['Infraestrutura'],
       link: 'https://nexusnotes.com.br/wiki/7uiPXABo7hyTKe37WShj0g3HazaJ3mK0fNFh1S4bqAo',
     },
+    {
+      id: 3,
+      title: 'CTFL-FL: Certified Tester Foundation Level',
+      excerpt:
+        'Guia de estudo da certificação: fundamentos do teste, teste no ciclo de vida, teste estático, análise e modelagem, gestão e ferramentas de teste.',
+      date: '07 Jun 2026',
+      category: 'Certificação',
+      tags: ['Quality Assurance', 'Certificação'],
+      link: 'https://nexusnotes.com.br/wiki/ES0HUUx4BOnTzOyVcqgaUKdp8WkQmGV9yX0YVtjYjvw',
+    },
+    {
+      id: 4,
+      title: 'CTFL-AT: Agile Tester',
+      excerpt:
+        'Desenvolvimento ágil e como o teste se integra a ele: princípios, práticas, técnicas e ferramentas em projetos ágeis.',
+      date: '27 Mai 2026',
+      category: 'Certificação',
+      tags: ['Quality Assurance', 'Certificação'],
+      link: 'https://nexusnotes.com.br/wiki/LTdxpuLJi25-0k-1LASwfmvYZj_wEC0lQ6-MYCg9BiY',
+    },
+    {
+      id: 5,
+      title: 'CPRE-FL: Engenharia de Requisitos',
+      excerpt:
+        'Guia de estudo da certificação: princípios, documentação, elaboração, processo, gestão de requisitos e ferramentas de suporte.',
+      date: '12 Mai 2026',
+      category: 'Certificação',
+      tags: ['Engenharia de Requisitos', 'Certificação'],
+      link: 'https://nexusnotes.com.br/wiki/Ljp5r4-2b_wwXUWokY3VTQjGdwh2gkmU_9iasSq6gu8',
+    },
+    {
+      id: 6,
+      title: 'AWS Cloud Practitioner',
+      excerpt:
+        'Modelos de nuvem, infraestrutura global e serviços AWS: EC2, ELB, VPC, mensageria, containers, RDS, EBS, EFS, FSx e Route 53.',
+      date: '10 Abr 2026',
+      category: 'Certificação',
+      tags: ['Cloud', 'Infraestrutura', 'Certificação'],
+      link: 'https://nexusnotes.com.br/wiki/9_5jqfonq2LWOWl8dhzzoGe9PJgHpALxK6Iym6hYI0U',
+    },
+    {
+      id: 7,
+      title: 'GH-900: GitHub Foundations',
+      excerpt:
+        'GitHub Flow, issues, discussions, gerenciamento da plataforma, Desktop e Mobile, billing, relatórios de uso e code scanning.',
+      date: '10 Abr 2026',
+      category: 'Certificação',
+      tags: ['DevOps', 'Certificação'],
+      link: 'https://nexusnotes.com.br/wiki/aoh2wadfNnsMfqLIbs8FQjhdmrSmCnO4k5Esii412n4',
+    },
   ],
 
   contact: {
