@@ -307,6 +307,16 @@ export const defaultData = {
   // },
   wikis: [
     {
+      id: 2,
+      title: 'Padrões de Design e Evolução de Aplicações',
+      excerpt:
+        'BFF, Strangler Fig, feature flags, ACL, branch by abstraction, parallel run, CDC, monolito modular, sidecar, circuit breaker e CQRS na modernização de legados.',
+      date: '10 Dez 2026',
+      category: 'Arquitetura',
+      tags: ['Infraestrutura'],
+      link: 'https://nexusnotes.com.br/wiki/o-aY04eY6v-gjYZwHKBh2lYJ1qghf14T7cVszDTCt-w',
+    },
+    {
       id: 1,
       title: 'Introdução: Boas Práticas e Fundamentos de Arquitetura de Sistemas',
       excerpt:
